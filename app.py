@@ -1,5 +1,5 @@
 import re
-from flask import Flask, render_template, request, redirect, url_path_to_dict
+from flask import Flask, render_template, request, redirect
 import requests
 
 NPM_NAME_REGEX = re.compile(r'^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-._~]+$')
