@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-start border-b border-gray-200 pb-4">
+        <div>
+            <span class="text-xs font-mono font-bold uppercase bg-slate-100 px-2 py-0.5 rounded text-slate-700">Package Scope Analysis</span>
+            <h2 class="text-3xl font-mono font-bold text-gray-900 mt-1">{{ pkg.name }}</h2>
+            <p class="text-gray-600 mt-1 text-sm max-w-xl">{{ pkg.description }}</p>
+        </div>
+        <a href="/" class="text-xs bg-gray-200 hover:bg-gray-300 px-3 py-2 rounded font-medium transition-colors">← Back to Search</a>
+    </div>
+
+    <!-- Metadata Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Latest Deployment Version</div>
+            <div class="text-2xl font-mono font-bold text-slate-800 mt-1">{{ pkg.latest_version }}</div>
+        </div>
+        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Total Historical Releases</div>
+            <div class="text-2xl font-mono font-bold text-slate-800 mt-1">{{ pkg.total_versions }} versions</div>
+        </div>
+        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">License Type</div>
+            <div class="text-2xl font-mono font-bold text-slate-800 mt-1">{{ pkg.license }}</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Main Stats Panel -->
+        <div class="md:col-span-2 space-y-4">
+            <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center justify-between">
+                    <span>Direct Runtime Dependencies</span>
+                    <span class="text-sm font-normal px-2 py-0.5 bg-indigo-50 border border-indigo-200 rounded text-indigo-700 font-mono">
+                        {{ pkg.dependency_count }} Found
+                    </span>
+                </h3>
+                
+                {% if pkg.dependency_count > 0 %}
+                <div class="border border-gray-200 rounded-md overflow-hidden">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold uppercase text-gray-600">
+                                <th class="p-3">Module Name</th>
+                                <th class="p-3">Required Version Target</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 font-mono text-xs">
+                            {% for name, version in pkg.dependencies.items() %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-3 text-slate-900 font-medium">{{ name }}</td>
+                                <td class="p-3 text-gray-600">{{ version }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-500 italic bg-gray-50 p-4 rounded border border-dashed border-gray-200">
+                    This package has zero internal runtime dependencies! It is completely self-contained.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Meta Metadata Sidebar -->
+        <div class="space-y-4">
+            <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Package Maintainer Info</h3>
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <span class="text-xs text-gray-400 block font-medium">Primary Author</span>
+                        <span class="font-medium text-gray-800">{{ pkg.author }}</span>
+                    </div>
+                    <div class="pt-2 border-t border-gray-100">
+                        <span class="text-xs text-gray-400 block font-medium">Issue Tracking Center</span>
+                        {% if pkg.bugs_url.startswith('http') %}
+                        <a href="{{ pkg.bugs_url }}" target="_blank" class="text-indigo-600 hover:underline break-all font-mono text-xs font-medium">
+                            Open Official Issue Tracker ↗
+                        </a>
+                        {% else %}
+                        <span class="text-gray-500 italic text-xs">{{ pkg.bugs_url }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
